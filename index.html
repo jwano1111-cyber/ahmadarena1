@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocab Master 12G - Abu Tammam School</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        .card-btn {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .wrong-shake {
+            animation: shake 0.4s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .match-card {
+            min-height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        input.blank-input, input.spelling-input {
+            border-bottom: 2px solid #3b82f6;
+            transition: border-color 0.3s;
+        }
+        
+        input.blank-input:focus, input.spelling-input:focus {
+            border-bottom-color: #1e40af;
+        }
+
+        .mcq-option {
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .mcq-option:hover {
+            background-color: #f3f4f6;
+            border-color: #3b82f6;
+        }
+
+        select:disabled {
+            opacity: 1;
+            color: inherit;
+            cursor: default;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div id="app" class="max-w-4xl mx-auto">
+        <!-- Main Menu -->
+        <div id="menu" class="glass p-8 text-center animate-fadeIn">
+            <h1 class="text-2xl md:text-4xl font-bold text-blue-900 mb-1">Abu Tammam School</h1>
+            <h3 class="text-xl text-blue-600 font-semibold mb-4">Teacher: Ahmad Mohammad</h3>
+            <div class="h-1 w-24 bg-blue-200 mx-auto mb-6 rounded-full"></div>
+            <p class="text-lg text-gray-600 mb-8 font-medium italic">12G Term 3 Vocabulary - Chapter 5</p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <button onclick="startGame('matching')" class="card-btn bg-blue-500 text-white p-6 rounded-xl hover:bg-blue-600 shadow-lg">
+                    <i class="fas fa-layer-group text-3xl mb-4"></i>
+                    <h3 class="text-xl font-bold">Matching</h3>
+                    <p class="text-sm opacity-90">Definitions</p>
+                </button>
+                <button onclick="startGame('blanks')" class="card-btn bg-emerald-500 text-white p-6 rounded-xl hover:bg-emerald-600 shadow-lg">
+                    <i class="fas fa-pen-nib text-3xl mb-4"></i>
+                    <h3 class="text-xl font-bold">Fill Blanks</h3>
+                    <p class="text-sm opacity-90">5 Detailed Exercises</p>
+                </button>
+                <button onclick="startGame('gapped')" class="card-btn bg-orange-500 text-white p-6 rounded-xl hover:bg-orange-600 shadow-lg">
+                    <i class="fas fa-file-alt text-3xl mb-4"></i>
+                    <h3 class="text-xl font-bold">Gapped Texts</h3>
+                    <p class="text-sm opacity-90">Reading Context</p>
+                </button>
+                <button onclick="startGame('spelling')" class="card-btn bg-purple-500 text-white p-6 rounded-xl hover:bg-purple-600 shadow-lg">
+                    <i class="fas fa-keyboard text-3xl mb-4"></i>
+                    <h3 class="text-xl font-bold">Spelling</h3>
+                    <p class="text-sm opacity-90">Lowercase Accepted</p>
+                </button>
+                <button onclick="startGame('test')" class="card-btn bg-red-500 text-white p-6 rounded-xl hover:bg-red-600 shadow-lg sm:col-span-2 lg:col-span-1">
+                    <i class="fas fa-vial text-3xl mb-4"></i>
+                    <h3 class="text-xl font-bold">Quiz Mode</h3>
+                    <p class="text-sm opacity-90">Check Mastery</p>
+                </button>
+            </div>
+
+            <div class="mt-12 p-4 bg-blue-50 rounded-lg">
+                <div class="w-full bg-gray-200 rounded-full h-4">
+                    <div id="total-progress" class="bg-blue-600 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="total-stats" class="text-sm text-gray-500 mt-2">Ready to study</p>
+            </div>
+        </div>
+
+        <!-- Game Interface -->
+        <div id="game-container" class="hidden glass p-6 animate-fadeIn">
+            <div class="flex justify-between items-center mb-6">
+                <button onclick="showMenu()" class="text-gray-500 hover:text-blue-600 transition flex items-center font-bold">
+                    <i class="fas fa-arrow-left mr-2"></i> Menu
+                </button>
+                <div class="flex items-center space-x-4">
+                    <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full font-bold shadow-sm">
+                        <i class="fas fa-star mr-1"></i> <span id="current-score">0</span>
+                    </span>
+                    <span id="game-timer" class="text-gray-500 font-mono font-bold">00:00</span>
+                </div>
+            </div>
+            <div id="game-content" class="min-h-[400px]"></div>
+        </div>
+
+        <!-- Result Modal -->
+        <div id="result-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div class="glass max-w-md w-full p-8 text-center">
+                <div id="result-icon" class="text-6xl mb-4">🎉</div>
+                <h2 id="result-title" class="text-3xl font-bold text-gray-800 mb-2">Well Done!</h2>
+                <div class="grid grid-cols-2 gap-4 mb-6 mt-6">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <div class="text-xs text-gray-500 uppercase tracking-widest">Score</div>
+                        <div id="modal-score" class="text-3xl font-bold text-blue-600">0</div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-lg">
+                        <div class="text-xs text-gray-500 uppercase tracking-widest">Accuracy</div>
+                        <div id="modal-accuracy" class="text-3xl font-bold text-emerald-600">0%</div>
+                    </div>
+                </div>
+                <button onclick="showMenu()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition">Return to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const allWordsList = [
+            "Acquire", "Approval", "Claimed", "Creatures", "Degree",
+            "Dominant", "Emotional", "Evidence", "Friendly", "Gestures",
+            "Indicate", "Organs", "Reassure", "Respond", "Skills",
+            "Social", "Species", "Symbols", "Unacceptable", "Vocalize"
+        ];
+
+        const matchingExercises = [
+            [
+                {word: "Creatures", def: "Living animals or people."},
+                {word: "Gestures", def: "Hand or body movements."},
+                {word: "Organs", def: "Parts of the body like the heart."},
+                {word: "Species", def: "A group of similar living things."},
+                {word: "Degree", def: "Level or amount of something."}
+            ],
+            [
+                {word: "Claimed", def: "To say it's true without proof."},
+                {word: "Reassure", def: "To make someone feel safe."},
+                {word: "Vocalize", def: "To make sounds with the voice."},
+                {word: "Indicate", def: "To show or point out."},
+                {word: "Acquire", def: "To learn a new skill."}
+            ]
+        ];
+
+        const fillBlankExercises = [
+            {
+                bank: ["Creatures", "Degree", "Gestures", "Organs", "Species"],
+                questions: [
+                    {q: "Scientists have identified a new __________ of bird in the rainforest.", a: "Species"},
+                    {q: "The heart is one of the most important __________ in the body.", a: "Organs"},
+                    {q: "Animals are amazing __________ that communicate in different ways.", a: "Creatures"},
+                    {q: "He used his hands to make __________ while he was speaking.", a: "Gestures"},
+                    {q: "There is a high __________ of difficulty in this math problem.", a: "Degree"}
+                ]
+            },
+            {
+                bank: ["Claimed", "Reassure", "Vocalize", "Respond", "Acquire"],
+                questions: [
+                    {q: "It takes a long time for a student to __________ a second language.", a: "Acquire"},
+                    {q: "The student __________ that he didn't see the mean message.", a: "Claimed"},
+                    {q: "How did the students __________ when the teacher asked a question?", a: "Respond"},
+                    {q: "A mother will often __________ her crying baby by singing.", a: "Reassure"},
+                    {q: "Some animals __________ loudly to warn others of danger.", a: "Vocalize"}
+                ]
+            },
+            {
+                bank: ["Dominant", "Emotional", "Symbols", "Friendly", "Social"],
+                questions: [
+                    {q: "Being __________ to others helps you make many friends.", a: "Friendly"},
+                    {q: "In a pride of lions, the __________ male protects the group.", a: "Dominant"},
+                    {q: "Numbers and letters are __________ used in communication.", a: "Symbols"},
+                    {q: "Humans are __________ animals and do not like to be alone.", a: "Social"},
+                    {q: "Teenagers often go through many __________ changes as they grow up.", a: "Emotional"}
+                ]
+            },
+            {
+                bank: ["Evidence", "Skills", "Indicate", "Approval", "Unacceptable"],
+                questions: [
+                    {q: "Making fun of people on the internet is __________ behavior.", a: "Unacceptable"},
+                    {q: "There was no __________ to show that he had cheated on the test.", a: "Evidence"},
+                    {q: "Learning how to code is one of the most useful technical __________.", a: "Skills"},
+                    {q: "A red light on the dashboard may __________ a problem with the car.", a: "Indicate"},
+                    {q: "He looked at his teacher, hoping to see a nod of __________.", a: "Approval"}
+                ]
+            },
+            {
+                bank: ["Social", "Skills", "Acquire", "Vocalize", "Organs"],
+                questions: [
+                    {q: "Doctors study the human __________ to learn how to treat illnesses.", a: "Organs"},
+                    {q: "You can __________ new knowledge by reading books every day.", a: "Acquire"},
+                    {q: "Developing good communication __________ will help you in your career.", a: "Skills"},
+                    {q: "Monkeys often __________ to signal to their family in the trees.", a: "Vocalize"},
+                    {q: "Technology has changed our __________ lives and how we meet people.", a: "Social"}
+                ]
+            }
+        ];
+
+        const fullGappedTexts = [
+            {
+                title: "Animal Communication",
+                text: "Scientists study many different (1)__________ to see how they talk. Some (2)__________ in the ocean, like whales, use songs to communicate. While they cannot speak words, they use their voices to (3)__________ over long distances. They also use body (4)__________ like jumping out of the water. There is clear (5)__________ that these animals are very intelligent. In most groups, a (6)__________ member makes the main decisions for the pod. By observing them, we can learn how animals develop the (7)__________ needed to survive.",
+                gaps: [
+                    {correct: "species", options: ["species", "organs", "degrees"]},
+                    {correct: "creatures", options: ["creatures", "symbols", "skills"]},
+                    {correct: "vocalize", options: ["vocalize", "acquire", "respond"]},
+                    {correct: "gestures", options: ["gestures", "symbols", "skills"]},
+                    {correct: "evidence", options: ["evidence", "approval", "degree"]},
+                    {correct: "dominant", options: ["dominant", "friendly", "emotional"]},
+                    {correct: "skills", options: ["skills", "organs", "species"]}
+                ]
+            }
+        ];
+
+        const mcqQuestions = [
+            {q: "The boy __________ that he was the best player in the school without proof.", options: ["Claimed", "Reassured", "Acquired", "Responded"], a: "Claimed"},
+            {q: "Using hand __________ can help people communicate across languages.", options: ["Gestures", "Species", "Approval", "Degree"], a: "Gestures"},
+            {q: "Bullying is considered __________ behavior in our educational system.", options: ["Unacceptable", "Friendly", "Dominant", "Social"], a: "Unacceptable"},
+            {q: "A smile can __________ that a person is happy.", options: ["Indicate", "Acquire", "Vocalize", "Claim"], a: "Indicate"},
+            {q: "Students work hard to get their parents' __________.", options: ["Approval", "Evidence", "Degree", "Organs"], a: "Approval"}
+        ];
+
+        let state = {
+            mode: '',
+            level: 0,
+            score: 0,
+            attempts: 0,
+            correctAttempts: 0,
+            completedCount: 0,
+            timer: 0,
+            timerInterval: null,
+            matchingSelection: null,
+            spellingWords: []
+        };
+
+        function showMenu() {
+            document.getElementById('menu').classList.remove('hidden');
+            document.getElementById('game-container').classList.add('hidden');
+            document.getElementById('result-modal').classList.add('hidden');
+            clearInterval(state.timerInterval);
+        }
+
+        function startGame(mode) {
+            state.mode = mode;
+            state.level = 0;
+            state.score = 0;
+            state.attempts = 0;
+            state.correctAttempts = 0;
+            state.timer = 0;
+            state.matchingSelection = null;
+            
+            if(mode === 'spelling') {
+                state.spellingWords = [...allWordsList].sort(() => 0.5 - Math.random());
+            }
+
+            document.getElementById('current-score').innerText = "0";
+            document.getElementById('menu').classList.add('hidden');
+            document.getElementById('game-container').classList.remove('hidden');
+            startTimer();
+            renderLevel();
+        }
+
+        function startTimer() {
+            clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(() => {
+                state.timer++;
+                const mins = Math.floor(state.timer / 60).toString().padStart(2, '0');
+                const secs = (state.timer % 60).toString().padStart(2, '0');
+                document.getElementById('game-timer').innerText = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function updateScore(points, isCorrect = true) {
+            state.attempts++;
+            if(isCorrect) {
+                state.score += points;
+                state.correctAttempts++;
+            }
+            document.getElementById('current-score').innerText = state.score;
+        }
+
+        function renderLevel() {
+            const container = document.getElementById('game-content');
+            container.innerHTML = '';
+            
+            if (state.mode === 'matching') {
+                if (state.level >= matchingExercises.length) return finishGame("Matching Complete!", "🏅");
+                renderMatching(container, matchingExercises[state.level]);
+            } else if (state.mode === 'blanks') {
+                if (state.level >= fillBlankExercises.length) return finishGame("Fill-Blanks Complete!", "🎯");
+                renderBlanks(container, fillBlankExercises[state.level]);
+            } else if (state.mode === 'gapped') {
+                if (state.level >= fullGappedTexts.length) return finishGame("Passages Complete!", "📚");
+                renderGapped(container, fullGappedTexts[state.level]);
+            } else if (state.mode === 'spelling') {
+                if (state.level >= state.spellingWords.length) return finishGame("Spelling Complete!", "✍️");
+                renderSpelling(container, state.spellingWords[state.level]);
+            } else if (state.mode === 'test') {
+                if (state.level >= mcqQuestions.length) return finishGame("Quiz Complete!", "✅");
+                renderTest(container, mcqQuestions[state.level]);
+            }
+        }
+
+        function goToNext() {
+            state.level++;
+            renderLevel();
+        }
+
+        function goToPrev() {
+            if (state.level > 0) {
+                state.level--;
+                renderLevel();
+            }
+        }
+
+        function renderSpelling(container, word) {
+            container.innerHTML = `
+                <div class="text-center py-10">
+                    <h2 class="text-xl font-bold text-blue-800 mb-2">Listen & Spell</h2>
+                    <p class="text-gray-500 mb-8">Word ${state.level + 1} of ${state.spellingWords.length}</p>
+                    <button onclick="speakWord('${word}')" class="w-24 h-24 bg-blue-600 text-white rounded-full text-3xl shadow-lg hover:bg-blue-700 transition transform hover:scale-110 mb-8">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <div class="max-w-xs mx-auto">
+                        <input type="text" id="spell-input" autocomplete="off" autofocus class="spelling-input w-full text-center text-2xl font-bold p-2 outline-none text-blue-700" placeholder="...">
+                        <button onclick="checkSpelling('${word}')" class="mt-8 w-full bg-emerald-500 text-white py-3 rounded-xl font-bold hover:bg-emerald-600">CHECK</button>
+                    </div>
+                </div>
+            `;
+            setTimeout(() => speakWord(word), 500);
+            const input = document.getElementById('spell-input');
+            input.addEventListener('keypress', (e) => { if (e.key === 'Enter') checkSpelling(word); });
+        }
+
+        function speakWord(word) {
+            const msg = new SpeechSynthesisUtterance(word);
+            msg.lang = 'en-US';
+            msg.rate = 0.85;
+            window.speechSynthesis.speak(msg);
+        }
+
+        function checkSpelling(correctWord) {
+            const input = document.getElementById('spell-input');
+            if (input.value.trim().toLowerCase() === correctWord.toLowerCase()) {
+                updateScore(100, true);
+                input.classList.add('text-green-600', 'border-green-500');
+                setTimeout(goToNext, 800);
+            } else {
+                updateScore(0, false);
+                input.classList.add('text-red-600', 'border-red-500', 'wrong-shake');
+                setTimeout(() => input.classList.remove('wrong-shake'), 400);
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function renderMatching(container, levelData) {
+            const words = [...levelData].sort(() => 0.5 - Math.random());
+            const defs = [...levelData].sort(() => 0.5 - Math.random());
+            container.innerHTML = `
+                <div class="mb-4 text-center text-blue-800 font-bold uppercase tracking-widest text-sm">Set ${state.level + 1}</div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-4" id="left-col"></div>
+                    <div class="space-y-4" id="right-col"></div>
+                </div>
+                <div class="flex gap-4 mt-8">
+                    <button onclick="goToPrev()" class="flex-1 bg-gray-200 text-gray-600 py-3 rounded-xl font-bold ${state.level === 0 ? 'opacity-50 cursor-not-allowed' : ''}" ${state.level === 0 ? 'disabled' : ''}>PREVIOUS</button>
+                    <button onclick="goToNext()" class="flex-1 bg-blue-100 text-blue-600 py-3 rounded-xl font-bold">SKIP</button>
+                </div>
+            `;
+            words.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = "match-card w-full p-4 glass border-2 border-transparent rounded-xl hover:border-blue-400 transition font-bold text-blue-700 shadow-sm";
+                btn.innerText = item.word;
+                btn.onclick = () => handleMatch(btn, 'word', item.word);
+                document.getElementById('left-col').appendChild(btn);
+            });
+            defs.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = "match-card w-full p-4 glass border-2 border-transparent rounded-xl hover:border-blue-400 transition text-sm text-gray-700 shadow-sm";
+                btn.innerText = item.def;
+                btn.onclick = () => handleMatch(btn, 'def', item.word);
+                document.getElementById('right-col').appendChild(btn);
+            });
+        }
+
+        function handleMatch(el, type, wordKey) {
+            if (el.dataset.matched === "true") return;
+            if (state.matchingSelection && state.matchingSelection.el === el) {
+                el.classList.remove('border-blue-600', 'bg-blue-50', 'ring-2');
+                state.matchingSelection = null;
+                return;
+            }
+            if (state.matchingSelection && state.matchingSelection.type === type) {
+                state.matchingSelection.el.classList.remove('border-blue-600', 'bg-blue-50', 'ring-2');
+            }
+            el.classList.add('border-blue-600', 'bg-blue-50', 'ring-2');
+            if (!state.matchingSelection || state.matchingSelection.type === type) {
+                state.matchingSelection = { el, type, wordKey };
+            } else {
+                if (state.matchingSelection.wordKey === wordKey) {
+                    [state.matchingSelection.el, el].forEach(item => {
+                        item.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                        item.dataset.matched = "true";
+                        item.disabled = true;
+                    });
+                    updateScore(50, true);
+                    state.matchingSelection = null;
+                    const matchedCount = document.querySelectorAll('[data-matched="true"]').length;
+                    if (matchedCount > 0 && matchedCount % 10 === 0) setTimeout(goToNext, 800);
+                } else {
+                    updateScore(0, false);
+                    const el1 = state.matchingSelection.el;
+                    const el2 = el;
+                    [el1, el2].forEach(item => item.classList.add('wrong-shake', 'border-red-500'));
+                    setTimeout(() => {
+                        [el1, el2].forEach(item => item.classList.remove('wrong-shake', 'border-red-500', 'border-blue-600', 'bg-blue-50', 'ring-2'));
+                        state.matchingSelection = null;
+                    }, 450);
+                }
+            }
+        }
+
+        function renderBlanks(container, levelData) {
+            container.innerHTML = `
+                <div class="mb-4 text-center text-blue-800 font-bold uppercase tracking-widest text-sm">Task ${state.level + 1}</div>
+                <div class="bg-blue-50 p-4 rounded-xl mb-6 flex flex-wrap gap-2 justify-center">
+                    ${levelData.bank.map(w => `<span class="bg-white px-3 py-1 rounded-lg border border-blue-200 font-bold text-blue-600 shadow-sm">${w}</span>`).join('')}
+                </div>
+                <div class="space-y-6" id="questions-list"></div>
+                <button onclick="checkBlanks()" class="mt-8 w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 transition">CHECK ANSWERS</button>
+            `;
+            levelData.questions.forEach((q, i) => {
+                const div = document.createElement('div');
+                div.className = "p-4 glass rounded-lg";
+                div.innerHTML = `<p class="text-gray-800 font-medium">${i+1}. ${q.q.replace("__________", `<input type="text" class="blank-input w-32 outline-none text-center font-bold text-blue-700 bg-transparent px-1" data-answer="${q.a}">`)}</p>`;
+                document.getElementById('questions-list').appendChild(div);
+            });
+        }
+
+        function checkBlanks() {
+            const inputs = document.querySelectorAll('.blank-input');
+            let allCorrect = true;
+            inputs.forEach(input => {
+                if (input.value.trim().toLowerCase() === input.dataset.answer.toLowerCase()) {
+                    input.classList.add('text-green-600', 'border-green-400');
+                    input.disabled = true;
+                    updateScore(20, true);
+                } else {
+                    updateScore(0, false);
+                    input.classList.add('text-red-600', 'border-red-400', 'wrong-shake');
+                    setTimeout(() => input.classList.remove('wrong-shake'), 400);
+                    allCorrect = false;
+                }
+            });
+            if (allCorrect) setTimeout(goToNext, 1200);
+        }
+
+        function renderGapped(container, data) {
+            let htmlText = data.text;
+            data.gaps.forEach((gap, index) => {
+                htmlText = htmlText.replace(`(${index+1})__________`, `<select id="gap-${index}" data-correct="${gap.correct}" class="gap-select mx-1 p-1 border-b-2 border-blue-400 bg-white/80 rounded font-bold text-blue-700"><option value="">(${index+1})</option>${gap.options.sort(()=>0.5-Math.random()).map(opt => `<option value="${opt}">${opt}</option>`).join('')}</select>`);
+            });
+            container.innerHTML = `
+                <div class="mb-4 text-center text-blue-800 font-bold uppercase text-sm">Passage ${state.level + 1}</div>
+                <h3 class="text-2xl font-bold text-blue-800 mb-6 px-4">${data.title}</h3>
+                <div id="text-area" class="text-lg leading-loose text-gray-800 p-8 bg-white/60 rounded-2xl shadow-inner italic mx-4">
+                    ${htmlText}
+                </div>
+                <button onclick="submitGaps()" class="mt-8 w-full bg-blue-600 text-white py-4 rounded-xl font-bold">CHECK PASSAGE</button>
+            `;
+        }
+
+        function submitGaps() {
+            const selects = document.querySelectorAll('.gap-select');
+            let correctCount = 0;
+            selects.forEach(sel => {
+                if (sel.value.toLowerCase() === sel.dataset.correct.toLowerCase()) {
+                    sel.classList.add('bg-green-100', 'border-green-500');
+                    correctCount++;
+                    updateScore(30, true);
+                } else {
+                    sel.classList.add('bg-red-100', 'border-red-500');
+                    updateScore(0, false);
+                }
+                sel.disabled = true;
+            });
+            setTimeout(goToNext, 1500);
+        }
+
+        function renderTest(container, data) {
+            container.innerHTML = `
+                <div class="mb-4 text-center text-blue-800 font-bold uppercase tracking-widest text-sm">Quiz Question ${state.level + 1}</div>
+                <div class="bg-blue-50 p-8 rounded-2xl mb-8">
+                    <p class="text-xl text-gray-800 font-bold text-center leading-relaxed">"${data.q}"</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="mcq-options">
+                    ${data.options.map(opt => `<button onclick="checkTestAnswer(this, '${opt}', '${data.a}')" class="mcq-option p-4 glass rounded-xl text-left font-semibold text-gray-700 shadow-sm border-2 border-transparent">${opt}</button>`).join('')}
+                </div>
+            `;
+        }
+
+        function checkTestAnswer(btn, selected, correct) {
+            const options = document.querySelectorAll('.mcq-option');
+            options.forEach(opt => opt.disabled = true);
+            if (selected === correct) {
+                btn.classList.add('bg-green-100', 'border-green-500', 'text-green-700');
+                updateScore(100, true);
+            } else {
+                btn.classList.add('bg-red-100', 'border-red-500', 'text-red-700');
+                updateScore(0, false);
+                options.forEach(opt => { if (opt.innerText.trim() === correct) opt.classList.add('bg-green-100', 'border-green-500'); });
+            }
+            setTimeout(goToNext, 1200);
+        }
+
+        function finishGame(title, icon) {
+            clearInterval(state.timerInterval);
+            const accuracy = state.attempts > 0 ? Math.round((state.correctAttempts / state.attempts) * 100) : 0;
+            document.getElementById('result-modal').classList.remove('hidden');
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-icon').innerText = icon;
+            document.getElementById('modal-score').innerText = state.score;
+            document.getElementById('modal-accuracy').innerText = accuracy + "%";
+            state.completedCount++;
+            document.getElementById('total-stats').innerText = `${state.completedCount} Sections Done`;
+            document.getElementById('total-progress').style.width = `${Math.min(state.completedCount * 25, 100)}%`;
+        }
+    </script>
+</body>
+</html>
